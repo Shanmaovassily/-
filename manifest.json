@@ -1,0 +1,29 @@
+
+{
+  "short_name": "猫咪呼吸",
+  "name": "猫咪呼吸检测",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    },
+    {
+      "src": "icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "192x192",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ],
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#F8FAFC",
+  "background_color": "#F8FAFC",
+  "orientation": "portrait"
+}

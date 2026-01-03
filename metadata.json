@@ -1,0 +1,5 @@
+{
+  "name": "猫咪呼吸监测 (Feline SRR)",
+  "description": "专业级猫咪睡眠呼吸率 (SRR) 监测工具，全屏盲点交互与趋势分析。",
+  "requestFramePermissions": []
+}

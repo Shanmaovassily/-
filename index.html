@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#F8FAFC" />
+    <meta name="description" content="专业猫咪睡眠呼吸率监测工具" />
+    
+    <!-- PWA Settings -->
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    
+    <title>猫咪呼吸检测</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Roboto', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+            },
+            animation: {
+                'pop-in': 'popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+                'pop-out': 'popOut 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards',
+                'scale-bounce': 'scaleBounce 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                'slow-slide-up': 'slowSlideUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            },
+            keyframes: {
+                popIn: {
+                    '0%': { opacity: '0', transform: 'scale(0.95) translateY(10px)' },
+                    '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+                },
+                popOut: {
+                    '0%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+                    '100%': { opacity: '0', transform: 'scale(0.95) translateY(10px)' },
+                },
+                scaleBounce: {
+                    '0%': { transform: 'scale(1)' },
+                    '50%': { transform: 'scale(0.95)' },
+                    '100%': { transform: 'scale(1)' },
+                },
+                slowSlideUp: {
+                    '0%': { opacity: '0', transform: 'translateY(100px) scale(0.96)' },
+                    '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+                }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      /* Custom scrollbar hide for cleaner UI */
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      
+      html, body {
+        height: 100%;
+        width: 100%;
+        overscroll-behavior: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        font-family: "Roboto", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+        background-color: #F8FAFC; /* Default Light Theme Background */
+      }
+      
+      /* 
+         Standard Transition Strategy:
+         - Default interactions (hover, active, state change) are fast (200ms).
+         - Theme switches invoke .theme-transitioning which forces slow (750ms) changes.
+      */
+      
+      *, *::before, *::after {
+        transition-property: background-color, border-color, color, fill, stroke, box-shadow, transform, opacity;
+        transition-duration: 200ms;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      /* When theme is switching, force everything to move slowly */
+      .theme-transitioning,
+      .theme-transitioning *,
+      .theme-transitioning *::before,
+      .theme-transitioning *::after {
+        transition-duration: 750ms !important;
+        transition-timing-function: cubic-bezier(0.33, 1, 0.68, 1) !important; /* Smooth Ease-out */
+      }
+
+      /* Exclude transform/opacity animations from the global slow transition if needed, 
+         but keeping them synced often looks better for fade-ins. */
+
+      #root {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+      }
+
+      /* Native-like Easing Curves */
+      .ease-spring {
+        transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .ease-out-expo {
+        transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      
+      /* Stagger Animation Utilities */
+      .stagger-1 { animation-delay: 50ms; }
+      .stagger-2 { animation-delay: 100ms; }
+      .stagger-3 { animation-delay: 150ms; }
+      .stagger-4 { animation-delay: 200ms; }
+      .stagger-5 { animation-delay: 250ms; }
+
+      /* Smooth Entry Animations */
+      @keyframes slideUpFade {
+        from { opacity: 0; transform: translateY(15px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      
+      .animate-slide-up-fade {
+        animation: slideUpFade 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        opacity: 0; /* Start hidden */
+      }
+      
+      /* Q-Bounce Click Effect */
+      .active-press {
+        /* Keep transform very snappy (100ms), colors follow standard speed (200ms) */
+        transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 200ms, border-color 200ms, color 200ms;
+      }
+      .active-press:active {
+        transform: scale(0.92);
+      }
+      
+      /* Override for theme switching context to keep press color sync */
+      .theme-transitioning .active-press {
+         transition-duration: 750ms !important;
+      }
+
+      /* Recharts specific fixes for mobile tap highlights and focus outlines */
+      .recharts-wrapper {
+        outline: none !important;
+      }
+      .recharts-surface {
+        outline: none !important;
+      }
+      .recharts-layer {
+        outline: none !important;
+      }
+      *:focus {
+        outline: none !important;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "date-fns": "https://esm.sh/date-fns@^4.1.0",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "lucide-react": "https://esm.sh/lucide-react@^0.562.0",
+    "recharts": "https://esm.sh/recharts@^3.6.0",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "uuid": "https://esm.sh/uuid@^13.0.0"
+  }
+}
+</script>
+</head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./index.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js')
+            .then(registration => {
+              console.log('SW registered: ', registration);
+            })
+            .catch(registrationError => {
+              console.log('SW registration failed: ', registrationError);
+            });
+        });
+      }
+    </script>
+  </body>
+</html>
